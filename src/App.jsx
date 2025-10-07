@@ -108,31 +108,33 @@ export default function App() {
       </div>
       )}
 
-      {/* Yard Map */}
-      <div className="relative w-full h-[500px] bg-green-100 border rounded-lg mb-6">
-        {hoses.map(hose => {
-          const x = hose.position?.x ?? 0;
-          const y = hose.position?.y ?? 0;
+      <div className="flex flex-col gap-6">
+        {/* Yard Map */}
+        <div className="relative w-full h-[500px] bg-green-100 border rounded-lg mb-6">
+          {hoses.map(hose => {
+            const x = hose.position?.x ?? 0;
+            const y = hose.position?.y ?? 0;
 
-          return (
-            <button
-              key={hose.id}
-              onClick={() => markWatered(hose.id)}
-              className={`absolute p-3 rounded-full border text-xs font-semibold
-                transition-transform duration-150 ease-in-out hover:scale-110
-                ${hose.lastWatered ? "bg-green-400 hover:bg-green-500" : "bg-red-400 hover:bg-red-500"}`}
-              style={{
-                top: `${y}%`,
-                left: `${x}%`,
-                transform: "translate(-50%, -50%)"
-              }}
-              title={hose.name}
-            >
-              {hose.id}
-            </button>
-          );
-        })}
-      </div>
+            return (
+              <button
+                key={hose.id}
+                onClick={() => markWatered(hose.id)}
+                className={`absolute p-3 rounded-full border text-xs font-semibold
+                  transition-transform duration-150 ease-in-out hover:scale-110
+                  ${hose.lastWatered ? "bg-green-400 hover:bg-green-500" : "bg-red-400 hover:bg-red-500"}`}
+                style={{
+                  top: `${y}%`,
+                  left: `${x}%`,
+                  transform: "translate(-50%, -50%)"
+                }}
+                title={hose.name}
+              >
+                {hose.id}
+              </button>
+            );
+          })}
+        </div>
+      </div>  
 
       {/* CHART CARD */}
       {/*
@@ -150,9 +152,9 @@ export default function App() {
       */}
 
       {/* Table showing last watered date and status */}
-      <div className="w-full max-w-3xl mx-auto aspect-[4/3] overflow-auto bg-white p-4 rounded-xl shadow-md flex items-center justify-center">
+      <div className="w-full max-w-3xl mx-auto aspect-[4/3] overflow-auto bg-white p-4 rounded-xl shadow-md flex flex-col">
         <div className="flex-1 overflow-auto">
-          <table className="w-full border rounded-lg overflow-hidden text-sm shadow-sm">
+          <table className="w-full border-collapse border rounded-lg overflow-hidden text-sm shadow-sm">
             <thead className="bg-gray-100 text-left">
               <tr>
                 <th className="p-2">Hose</th>
