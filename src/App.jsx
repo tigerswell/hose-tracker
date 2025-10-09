@@ -39,37 +39,49 @@ export default function App() {
 
   const [undoMessage, setUndoMessage] = useState("");
   const [showUndo, setShowUndo] = useState(false);
+  const [prevHoses, setPrevHoses] = useState(null); // save previous state
+
 
   useEffect(() => {
     localStorage.setItem("hoses", JSON.stringify(hoses));
   }, [hoses]);
 
   const markWatered = (id) => {
-    // Save current state for undo
-    setHistory(prev => [...prev, hoses]);
-
-    const updated = hoses.map(h =>
-      h.id === id ? { ...h, lastWatered: new Date().toISOString() } : h
+    setPrevHoses(hoses); // save previous state
+    const updated = hoses.map((hose) =>
+      hose.id === id
+        ? { ...hose, lastWatered: hose.lastWatered ? null : new Date().toISOString() }
+        : hose
     );
     setHoses(updated);
+    localStorage.setItem("hoses", JSON.stringify(updated));
   };
+
+
+  const markAllWatered = () => {
+    setPrevHoses(hoses); // save previous state
+    const updated = hoses.map((hose) => ({
+      ...hose,
+      lastWatered: new Date().toISOString(),
+    }));
+    setHoses(updated);
+    localStorage.setItem("hoses", JSON.stringify(updated));
+  };
+
 
   const undoLast = () => {
-    if (history.length === 0) return;
-    const previous = history[history.length - 1];
-    const lastChanged = hoses.find(
-      h => h.lastWatered !== previous.find(p => p.id === h.id).lastWatered
-    );
+    if (prevHoses) {
+      setHoses(prevHoses);
+      localStorage.setItem("hoses", JSON.stringify(prevHoses));
+      setPrevHoses(null); // clear after undo
 
-    setHoses(previous);
-    setHistory(prev => prev.slice(0, -1));
-
-    if (lastChanged) {
-      setUndoMessage(`${lastChanged.name} undone`);
+      // optional feedback
+      setUndoMessage("Last action undone");
       setShowUndo(true);
-      setTimeout(() => setShowUndo(false), 2000); // hide animation after 2 sec
+      setTimeout(() => setShowUndo(false), 1500);
     }
   };
+
 
   const sortedHoses = [...hoses].sort((a, b) => {
     if (!a.lastWatered) return -1;
@@ -89,6 +101,13 @@ export default function App() {
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6 font-sans">
       <h1 className="text-3xl font-bold text-center mb-4">💧 Yard Watering Tracker</h1>
+
+      <button
+        onClick={markAllWatered}
+        className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition"
+      >
+        All Hoses Watered
+      </button>
 
       <button
         onClick={undoLast}
@@ -183,7 +202,14 @@ export default function App() {
                 return (
                   <tr key={h.id} className="border-t hover:bg-gray-50">
                     <td className="p-2">{h.name}</td>
-                    <td className="p-2">{h.lastWatered ? format(new Date(h.lastWatered), "MMM d, yyyy") : "Never"}</td>
+                    <td className="p-2">
+                      {h.lastWatered
+                        ? new Date(h.lastWatered).toLocaleString([], {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })
+                        : "—"}
+                    </td>
                     <td className={`p-2 font-medium ${statusColor}`}>
                       {status}
                     </td>
